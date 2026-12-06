@@ -634,8 +634,12 @@
   const SUPABASE_URL = "https://xemvutgquzxhfgkqazmx.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_BB8hik0DhoPrYPtAFijZIw_Vr27EUKd";
   const dbReady = SUPABASE_URL.startsWith("http") && SUPABASE_URL.indexOf("在这里") === -1;
-  let supabase = null;
-  if(dbReady){ supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+  // 注意：全局已有 supabase 对象（CDN 提供），本地客户端变量必须换名，否则会报重复声明
+  let sbClient = null;
+  if(dbReady && window.supabase){
+    try { sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+    catch(e){ console.warn('Supabase 初始化失败：', e); sbClient = null; }
+  }
 
   const seedThreads = [
     {title:'推荐几首适合冬天听的华语老歌', author:'兩顆星', reply:32, time:'2026-12-05 21:10'},
@@ -653,7 +657,7 @@
   function renderMusic(rows){
     const body = document.getElementById('musicBodyList');
     body.innerHTML = '';
-    const list = (rows && rows.length) ? rows : localThreads;
+    const list = (rows && rows.length) ? rows.concat(seedThreads) : localThreads;
     list.forEach(t=>{
       const tr = document.createElement('tr');
       const td1 = document.createElement('td');
@@ -669,8 +673,8 @@
     });
   }
   async function loadMusic(){
-    if(!supabase){ renderMusic(localThreads); return; }
-    const {data, error} = await supabase
+    if(!sbClient){ renderMusic(localThreads); return; }
+    const {data, error} = await sbClient
       .from('music_posts')
       .select('*')
       .order('created_at',{ascending:false});
@@ -688,7 +692,7 @@
     document.getElementById('musicTitle').value='';
     document.getElementById('musicBody').value='';
     document.getElementById('musicFormWrap').style.display='none';
-    if(!supabase){
+    if(!sbClient){
       const now = new Date();
       const pad = n => String(n).padStart(2,'0');
       localThreads.unshift({title:title, author:'兩顆星', reply:0,
@@ -696,7 +700,7 @@
       renderMusic(localThreads);
       return;
     }
-    const {error} = await supabase.from('music_posts')
+    const {error} = await sbClient.from('music_posts')
       .insert({title:title, content:bodyText, author:'兩顆星'});
     if(error){ alert('发帖失败：'+error.message); return; }
     loadMusic();
