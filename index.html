@@ -23,12 +23,12 @@
   .notice-bar {background:#e6f0fb;padding:6px 16px;border:1px solid #99bbdd;margin-top:8px;}
 
   /* 广告 / 热搜条 */
-  .ad-bar {margin-top:8px;border:1px solid #d9b06a;background:#fffdf5;font-size:13px;}
-  .ad-row {display:flex;flex-wrap:wrap;}
-  .ad-row a {flex:1 1 25%;padding:6px 10px;color:#004488;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .ad-row a:hover {text-decoration:underline;}
-  .ad-tag {display:inline-block;background:#e8722a;color:#fff;padding:0 6px;margin-right:4px;font-size:12px;}
-  .ad-stats {border-top:1px solid #eee;padding:6px 10px;color:#666;font-size:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .board-links {margin-top:8px;border:1px solid #d9b06a;background:#fffdf5;font-size:13px;}
+  .link-row {display:flex;flex-wrap:wrap;}
+  .link-row a {flex:1 1 25%;min-width:140px;padding:6px 10px;color:#004488;text-decoration:none;white-space:normal;word-break:break-word;}
+  .link-row a:hover {text-decoration:underline;}
+  .link-tag {display:inline-block;background:#e8722a;color:#fff;padding:0 6px;margin-right:4px;font-size:12px;}
+  .link-stats {border-top:1px solid #eee;padding:6px 10px;color:#666;font-size:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .tag-pub {background:#004488;color:#fff;padding:1px 8px;}
   .tag-pref {background:#e8722a;color:#fff;padding:1px 8px;}
 
@@ -162,20 +162,20 @@
     <img src="banner.png" alt="体验不一样的空中旅行">
   </div>
 
-  <div class="ad-bar">
-    <div class="ad-row">
-      <a><span class="ad-tag">分类广告</span>热门金曲点唱台</a>
+  <div class="board-links">
+    <div class="link-row">
+      <a><span class="link-tag">分类广告</span>热门金曲点唱台</a>
       <a>老歌精选回顾</a>
       <a>女声翻唱合集</a>
       <a>音乐资讯速递</a>
     </div>
-    <div class="ad-row">
+    <div class="link-row">
       <a>周末歌单分享</a>
       <a>怀旧唱片收藏</a>
       <a>电台点歌留言</a>
       <a>乐队现场讨论</a>
     </div>
-    <div class="ad-stats">
+    <div class="link-stats">
       <span class="tag-pub">发表</span><span class="tag-pref">精品文章</span>
       <span>[论题 324575] 总帖 10643858</span>
     </div>
@@ -291,23 +291,23 @@
           <tbody>
             <tr>
               <td><a onclick="go('article')">聊聊老互联网时代的记忆</a> <span class="hot-tag">[热]</span></td>
-              <td><a onclick="go('user')">兩顆星</a></td><td>126</td><td>2026-11-26 21:30</td>
+              <td><a onclick="go('user')">兩顆星</a></td><td>126</td><td>2003-05-20 21:30</td>
             </tr>
             <tr>
               <td><a onclick="go('article')">最近读到一本很有意思的旧书</a></td>
-              <td><a onclick="go('user')">青禾</a></td><td>47</td><td>2026-11-26 20:15</td>
+              <td><a onclick="go('user')">青禾</a></td><td>47</td><td>2003-05-20 20:15</td>
             </tr>
             <tr>
               <td><a onclick="go('article')">大家小时候都看过哪些老电视剧？</a></td>
-              <td><a onclick="go('user')">山月</a></td><td>89</td><td>2026-11-26 19:42</td>
+              <td><a onclick="go('user')">山月</a></td><td>89</td><td>2003-05-19 19:42</td>
             </tr>
             <tr>
               <td><a onclick="go('article')">记录一次短途旅行见闻</a></td>
-              <td><a onclick="go('user')">渡川</a></td><td>23</td><td>2026-11-26 18:10</td>
+              <td><a onclick="go('user')">渡川</a></td><td>23</td><td>2003-05-19 18:10</td>
             </tr>
             <tr>
               <td><a onclick="go('article')">关于城市老巷子的随想</a></td>
-              <td><a onclick="go('user')">知南</a></td><td>35</td><td>2026-11-26 17:22</td>
+              <td><a onclick="go('user')">知南</a></td><td>35</td><td>2003-05-18 17:22</td>
             </tr>
           </tbody>
         </table>
@@ -402,13 +402,13 @@
       <div class="content-area">
       <div class="thread-head">
         <div class="thread-title">聊聊老互联网时代的记忆</div>
-        <div class="thread-meta">作者：<span onclick="go('user')" style="color:#004488;cursor:pointer;">兩顆星</span> | 发表时间：2026-11-25 14:20 | 阅读：1872 | 回复：126</div>
+        <div class="thread-meta">作者：<span onclick="go('user')" style="color:#004488;cursor:pointer;">兩顆星</span> | 发表时间：2003-05-20 14:20 | 阅读：1872 | 回复：126</div>
       </div>
       <div class="reply-item">
         <div class="reply-avatar">头像</div>
         <div class="reply-body">
           <div class="reply-name" onclick="go('user')">兩顆星</div>
-          <div class="reply-time">2026-11-25 14:20</div>
+          <div class="reply-time">2003-05-20 14:20</div>
           <div class="reply-text">最近有什么好听的新歌。</div>
         </div>
       </div>
@@ -416,7 +416,7 @@
         <div class="reply-avatar">头像</div>
         <div class="reply-body">
           <div class="reply-name" onclick="go('user')">青禾</div>
-          <div class="reply-time">2026-11-25 15:03</div>
+          <div class="reply-time">2003-05-20 15:03</div>
           <div class="reply-text">深有同感，那时候一个帖子可以追好几天，很多人认认真真写长篇回复。</div>
         </div>
       </div>
@@ -424,7 +424,7 @@
         <div class="reply-avatar">头像</div>
         <div class="reply-body">
           <div class="reply-name" onclick="go('user')">山月</div>
-          <div class="reply-time">2026-11-25 16:41</div>
+          <div class="reply-time">2003-05-20 16:41</div>
           <div class="reply-text">以前泡论坛是一大乐趣，现在很少有能沉下心看长文的地方了。</div>
         </div>
       </div>
@@ -497,7 +497,7 @@
         <div class="user-card">
           <div class="user-avatar">头像</div>
           <div class="user-name">兩顆星</div>
-          <div class="user-info">注册时间：2024-03-12<br>签名：别低头，皇冠会掉</div>
+          <div class="user-info">注册时间：2003-05-21<br>签名：别低头，皇冠会掉</div>
           <div class="user-stat">
             <div class="stat-item"><div class="stat-num">37</div><div>发帖</div></div>
             <div class="stat-item"><div class="stat-num">512</div><div>回复</div></div>
@@ -538,19 +538,19 @@
         </div>
         <div class="thread-item">
           <a onclick="go('article')">聊聊老互联网时代的记忆</a>
-          <div class="thread-meta">板块：杂谈天地 | 发布：2026-11-25 | 回复：126</div>
+          <div class="thread-meta">板块：杂谈天地 | 发布：2003-05-20 | 回复：126</div>
         </div>
         <div class="thread-item">
           <a onclick="go('article')">重读一本九十年代的散文集</a>
-          <div class="thread-meta">板块：文学书话 | 发布：2026-11-20 | 回复：31</div>
+          <div class="thread-meta">板块：文学书话 | 发布：2003-05-17 | 回复：31</div>
         </div>
         <div class="thread-item">
           <a onclick="go('article')">那些慢慢淡出视野的老国产电影</a>
-          <div class="thread-meta">板块：影视讨论 | 发布：2026-11-14 | 回复：64</div>
+          <div class="thread-meta">板块：影视讨论 | 发布：2003-05-12 | 回复：64</div>
         </div>
         <div class="thread-item">
           <a onclick="go('article')">小城市里还保留着的旧书店</a>
-          <div class="thread-meta">板块：城市生活 | 发布：2026-11-08 | 回复：42</div>
+          <div class="thread-meta">板块：城市生活 | 发布：2003-05-06 | 回复：42</div>
         </div>
         <div class="page-bar"><a>上一页</a><a>1</a><a>2</a><a>下一页</a></div>
       </div>
@@ -597,7 +597,7 @@
     </div>
   </div>
 
-  <footer>© 2026 拾光社区 </footer>
+  <footer>© 2003 拾光社区 </footer>
 </div>
 
   <!-- CRT 滤镜覆盖层 + 开关 -->
@@ -618,6 +618,8 @@
     window.scrollTo({top:0,behavior:'smooth'});
     // 进入聊天室：用预置房间号自动连接
     if(name==='chat' && !chatStarted){ setTimeout(startChat, 300); }
+    // 每次进入音乐茶座，重置发帖时间序列（第一帖固定 2003-05-21）
+    if(name==='music'){ resetPostSeq(); }
   }
   // 标签切换（演示）
   document.querySelectorAll('.tab-item').forEach(t=>{
@@ -642,17 +644,44 @@
   }
 
   const seedThreads = [
-    {title:'推荐几首适合冬天听的华语老歌', author:'兩顆星', reply:32, time:'2026-12-05 21:10'},
-    {title:'大家最近循环的翻唱版本有哪些', author:'青禾', reply:18, time:'2026-12-05 19:42'},
-    {title:'怀旧唱片收藏：九十年代的那些专辑', author:'山月', reply:25, time:'2026-12-04 22:03'},
-    {title:'周末歌单：适合咖啡馆背景的轻音乐', author:'渡川', reply:11, time:'2026-12-04 18:27'}
+    {title:'推荐几首适合冬天听的华语老歌', author:'兩顆星', reply:32, time:'2003-05-19 21:10'},
+    {title:'大家最近循环的翻唱版本有哪些', author:'青禾', reply:18, time:'2003-05-18 19:42'},
+    {title:'怀旧唱片收藏：九十年代的那些专辑', author:'山月', reply:25, time:'2003-05-15 22:03'},
+    {title:'周末歌单：适合咖啡馆背景的轻音乐', author:'渡川', reply:11, time:'2003-05-12 18:27'}
   ];
   let localThreads = seedThreads.slice();
 
+  // 显示用：2003 年的日期原样显示；其他年份（历史脏数据）统一压到 2003-05-21 及以前
   function fmtTime(ts){
     if(!ts) return '';
     const d = new Date(ts), pad = n => String(n).padStart(2,'0');
-    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+    if(d.getFullYear() === 2003){
+      return '2003-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+    }
+    let m = Math.min(d.getMonth()+1, 5);
+    let day = d.getDate();
+    if(m === 5 && day > 21) day = 21;
+    if(day > 28) day = 28;
+    return '2003-'+pad(m)+'-'+pad(day)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+
+  // 发帖时间规则：进入板块后第 1 帖 = 2003-05-21，之后在 2003-05-22 ~ 2003-12-31 之间随机
+  let postSeq = 0;
+  function resetPostSeq(){ postSeq = 0; }
+  function nextPostTime(){
+    const pad = n => String(n).padStart(2,'0');
+    postSeq++;
+    if(postSeq === 1){
+      return '2003-05-21 '+pad(9+Math.floor(Math.random()*10))+':'+pad(Math.floor(Math.random()*60));
+    }
+    const start = new Date(2003,4,22), end = new Date(2003,11,31);
+    const t = start.getTime() + Math.floor(Math.random()*(end.getTime()-start.getTime()));
+    const d = new Date(t);
+    return '2003-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(Math.floor(Math.random()*24))+':'+pad(Math.floor(Math.random()*60));
+  }
+  function toISO(str){
+    // '2003-MM-DD HH:MM' -> ISO
+    return str.slice(0,10)+'T'+str.slice(11)+':00+08:00';
   }
   function renderMusic(rows){
     const body = document.getElementById('musicBodyList');
@@ -692,16 +721,14 @@
     document.getElementById('musicTitle').value='';
     document.getElementById('musicBody').value='';
     document.getElementById('musicFormWrap').style.display='none';
+    const postTime = nextPostTime();
     if(!sbClient){
-      const now = new Date();
-      const pad = n => String(n).padStart(2,'0');
-      localThreads.unshift({title:title, author:'兩顆星', reply:0,
-        time:now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes())});
+      localThreads.unshift({title:title, author:'兩顆星', reply:0, time: postTime});
       renderMusic(localThreads);
       return;
     }
     const {error} = await sbClient.from('music_posts')
-      .insert({title:title, content:bodyText, author:'兩顆星'});
+      .insert({title:title, content:bodyText, author:'兩顆星', created_at: toISO(postTime)});
     if(error){ alert('发帖失败：'+error.message); return; }
     loadMusic();
   }
