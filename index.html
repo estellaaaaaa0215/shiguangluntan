@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光社区 - 复古BBS</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<style>
+  * {margin:0;padding:0;box-sizing:border-box;font-family:"SimSun","宋体",serif;}
+  body {background:#f0f4f8;color:#333;font-size:14px;line-height:1.6;}
+  .container {width:920px;max-width:96%;margin:10px auto;}
+
+  /* 头部 */
+  header {background:#004488;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .site-title {font-size:22px;font-weight:bold;cursor:pointer;}
+  .header-nav a {color:#fff;text-decoration:none;margin-left:14px;cursor:pointer;}
+  .header-nav a:hover {text-decoration:underline;}
+
+  .banner-wrap {width:100%;margin-top:10px;overflow:hidden;border:1px solid #aabbcc;}
+  .banner-wrap img {display:block;width:100%;height:auto;}
+
+  .notice-bar {background:#e6f0fb;padding:6px 16px;border:1px solid #99bbdd;margin-top:8px;}
+
+  /* 广告 / 热搜条 */
+  .ad-bar {margin-top:8px;border:1px solid #d9b06a;background:#fffdf5;font-size:13px;}
+  .ad-row {display:flex;flex-wrap:wrap;}
+  .ad-row a {flex:1 1 25%;padding:6px 10px;color:#004488;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ad-row a:hover {text-decoration:underline;}
+  .ad-tag {display:inline-block;background:#e8722a;color:#fff;padding:0 6px;margin-right:4px;font-size:12px;}
+  .ad-stats {border-top:1px solid #eee;padding:6px 10px;color:#666;font-size:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .tag-pub {background:#004488;color:#fff;padding:1px 8px;}
+  .tag-pref {background:#e8722a;color:#fff;padding:1px 8px;}
+
+  .main-wrap {display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .side-bar {width:150px;flex-shrink:0;border:1px solid #002f5e;
+    background:
+      radial-gradient(circle, rgba(255,255,255,0.16) 1.5px, transparent 1.7px),
+      linear-gradient(180deg, #1a6fc4 0%, #004488 55%, #002f5e 100%);
+    background-size: 14px 14px, 100% 100%;
+  }
+  .side-title {background:#0055aa;color:#fff;padding:6px 10px;font-weight:bold;font-size:13px;}
+  .side-list li {list-style:none;padding:6px 10px;border-bottom:1px solid #00508f;}
+  .side-list a {color:#eaf2fb;text-decoration:none;cursor:pointer;display:block;}
+  .side-list a:hover {color:#ffd966;text-decoration:underline;}
+  .side-list li.plain {color:#bcd6f0;font-size:12px;}
+  .content-area {flex:1;min-width:280px;background:#fff;border:1px solid #aabbcc;}
+
+  /* 首页板块卡片 */
+  .board-card {background:#fff;border:1px solid #aabbcc;margin-top:10px;padding:12px;}
+  .board-name {font-size:16px;font-weight:bold;color:#004488;margin-bottom:6px;cursor:pointer;}
+  .board-name:hover {text-decoration:underline;}
+  .board-desc {color:#666;margin-bottom:8px;}
+  .board-info {color:#777;font-size:13px;}
+
+  /* 帖子列表 */
+  .board-title {padding:8px 12px;background:#e8f0f8;border-bottom:1px solid #aabbcc;font-size:16px;font-weight:bold;}
+  .post-btn {margin:10px 12px;}
+  .post-btn a {background:#004488;color:white;padding:5px 12px;text-decoration:none;cursor:pointer;}
+  .post-btn a:hover {background:#0055aa;}
+  .thread-table {width:100%;border-collapse:collapse;}
+  .thread-table th {background:#f0f6fc;text-align:left;padding:7px 10px;border-bottom:1px solid #ddd;}
+  .thread-table td {padding:7px 10px;border-bottom:1px dotted #eee;}
+  .thread-table a {color:#004488;text-decoration:none;cursor:pointer;}
+  .thread-table a:hover {color:#0066bb;text-decoration:underline;}
+  .hot-tag {color:#0066cc;font-weight:bold;}
+  .page-bar {padding:10px 12px;text-align:center;border-top:1px solid #eee;}
+  .page-bar a {border:1px solid #aabbcc;padding:2px 6px;margin:0 3px;color:#004488;text-decoration:none;cursor:pointer;}
+  .page-bar a:hover {background:#eef5fc;}
+
+  /* 帖子详情 */
+  .thread-head {padding:12px;border-bottom:1px solid #ddd;}
+  .thread-title {font-size:18px;font-weight:bold;margin-bottom:8px;}
+  .thread-meta {color:#666;font-size:13px;}
+  .reply-item {padding:12px;border-bottom:1px dotted #eee;display:flex;gap:12px;}
+  .reply-avatar {width:60px;height:60px;background:#dde6f0;text-align:center;line-height:60px;color:#666;flex-shrink:0;}
+  .reply-body {flex:1;}
+  .reply-name {font-weight:bold;color:#004488;margin-bottom:4px;cursor:pointer;}
+  .reply-name:hover {text-decoration:underline;}
+  .reply-time {color:#777;font-size:12px;margin-bottom:6px;}
+  .reply-form {padding:12px;border-top:1px solid #aabbcc;}
+  textarea {width:100%;height:120px;padding:6px;border:1px solid #aabbcc;font-family:inherit;}
+  .submit-btn {margin-top:6px;background:#004488;color:#fff;border:none;padding:5px 14px;cursor:pointer;}
+  .submit-btn:hover {background:#0055aa;}
+
+  /* 表单 */
+  .form-wrap {background:#fff;border:1px solid #aabbcc;padding:16px;margin-top:10px;}
+  .form-item {margin-bottom:12px;}
+  label {display:block;margin-bottom:4px;font-weight:bold;}
+  input[type="text"], select {width:100%;padding:6px;border:1px solid #aabbcc;font-size:14px;}
+
+  /* 个人主页 */
+  .user-card {padding:16px;text-align:center;background:#fff;margin:10px;border:1px solid #aabbcc;}
+  .user-avatar {width:80px;height:80px;background:#dde6f0;margin:0 auto 10px;line-height:80px;color:#666;}
+  .user-name {font-size:18px;font-weight:bold;color:#004488;}
+  .user-info {margin-top:8px;color:#666;font-size:13px;line-height:1.8;}
+  .user-stat {display:flex;margin-top:10px;border-top:1px dotted #eee;padding-top:10px;}
+  .stat-item {flex:1;text-align:center;}
+  .stat-num {font-weight:bold;font-size:16px;color:#004488;}
+  .tab-bar {display:flex;border-bottom:1px solid #aabbcc;background:#f0f6fc;flex-wrap:wrap;}
+  .tab-item {padding:8px 16px;cursor:pointer;}
+  .tab-item.active {background:#fff;color:#004488;font-weight:bold;border-bottom:2px solid #004488;}
+  .thread-item {padding:10px 12px;border-bottom:1px dotted #eee;}
+  .thread-item a {color:#004488;text-decoration:none;font-size:15px;cursor:pointer;}
+  .thread-item a:hover {color:#0066bb;text-decoration:underline;}
+  .thread-meta {font-size:12px;color:#777;margin-top:4px;}
+
+  /* 聊天室 */
+  .chat-ctrl {background:#e6f0fb;padding:10px 12px;border-bottom:1px solid #99bbdd;}
+  .chat-ctrl label {display:block;margin-bottom:6px;font-weight:bold;}
+  .chat-ctrl input[type="text"] {padding:5px 8px;border:1px solid #aabbcc;width:200px;}
+  .chat-ctrl button {background:#004488;color:#fff;border:none;padding:6px 12px;cursor:pointer;margin-left:6px;}
+  .chat-ctrl button:hover {background:#0055aa;}
+  #chatBox {height:360px;overflow-y:auto;padding:12px;background:#f8fbff;}
+  .cmsg {margin:8px 0;line-height:1.6;}
+  .cmsg.me {text-align:right;color:#003377;}
+  .cmsg.other {text-align:left;color:#225599;}
+  .cmsg.sys {text-align:center;color:#888;font-size:12px;}
+  .chat-send {display:flex;gap:8px;padding:10px 12px;border-top:1px solid #aabbcc;}
+  .chat-send input {flex:1;padding:6px 8px;border:1px solid #aabbcc;font-family:inherit;}
+  .chat-send button {background:#004488;color:#fff;border:none;padding:6px 14px;cursor:pointer;}
+  .chat-send button:hover {background:#0055aa;}
+  #chatStatus {color:#004488;margin-top:6px;font-size:13px;}
+
+  /* CRT 复古滤镜 */
+  .crt-overlay {position:fixed;inset:0;z-index:9998;pointer-events:none;display:none;
+    background:
+      radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.20) 0px, rgba(0,0,0,.20) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 3px);
+    mix-blend-mode:multiply;}
+  body.crt-on .crt-overlay {display:block;}
+  body.crt-on {filter:saturate(.85) contrast(1.06) brightness(.97);}
+  .crt-toggle {position:fixed;right:14px;bottom:14px;z-index:10000;width:20px;height:20px;background:#004488;
+    border:1px solid #99c2ee;padding:0;cursor:pointer;}
+  .crt-toggle:hover {background:#0055aa;}
+  body.crt-on .crt-toggle {background:#66aadd;border-color:#003377;}
+
+  footer {margin-top:12px;text-align:center;padding:10px;color:#666;font-size:13px;}
+  .view {display:none;}
+  .view.active {display:block;}
+  @media (max-width:640px){
+    .side-bar {width:100%;}
+    .reply-item {flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="site-title" onclick="go('home')">拾光社区</div>
+    <div class="header-nav">
+      <a onclick="go('home')">首页</a>
+      <a onclick="go('list')">板块</a>
+      <a onclick="go('post')">发帖</a>
+      <a onclick="go('user')">我的</a>
+      <a onclick="go('chat')">聊天室</a>
+    </div>
+  </header>
+
+  <div class="banner-wrap">
+    <img src="banner.png" alt="体验不一样的空中旅行">
+  </div>
+
+  <div class="ad-bar">
+    <div class="ad-row">
+      <a><span class="ad-tag">分类广告</span>热门金曲点唱台</a>
+      <a>老歌精选回顾</a>
+      <a>女声翻唱合集</a>
+      <a>音乐资讯速递</a>
+    </div>
+    <div class="ad-row">
+      <a>周末歌单分享</a>
+      <a>怀旧唱片收藏</a>
+      <a>电台点歌留言</a>
+      <a>乐队现场讨论</a>
+    </div>
+    <div class="ad-stats">
+      <span class="tag-pub">发表</span><span class="tag-pref">精品文章</span>
+      <span>[论题 324575] 总帖 10643858</span>
+    </div>
+  </div>
+
+  <div class="notice-bar">【公告】欢迎来到拾光社区，理性讨论，友善发言。</div>
+
+  <!-- ===== 视图：首页 ===== -->
+  <div id="view-home" class="view active">
+    <div class="main-wrap">
+      <div class="side-bar">
+        <div class="side-title">站点导航</div>
+        <ul class="side-list">
+          <li><a onclick="go('home')">首页</a></li>
+          <li><a onclick="go('list')">板块</a></li>
+          <li><a onclick="go('post')">发帖</a></li>
+          <li><a onclick="go('user')">我的</a></li>
+          <li><a onclick="go('chat')">聊天室</a></li>
+        </ul>
+        <div class="side-title">主题板块</div>
+        <ul class="side-list">
+          <li><a onclick="go('list')">杂谈天地</a></li>
+          <li><a onclick="go('list')">文学书话</a></li>
+          <li><a onclick="go('list')">影视讨论</a></li>
+          <li><a onclick="go('list')">历史人文</a></li>
+          <li><a onclick="go('list')">情感驿站</a></li>
+          <li><a onclick="go('list')">诗词歌赋</a></li>
+          <li><a onclick="go('list')">武侠江湖</a></li>
+          <li><a onclick="go('list')">经济观察</a></li>
+          <li><a onclick="go('list')">数码科技</a></li>
+          <li><a onclick="go('music')">音乐茶座</a></li>
+        </ul>
+        <div class="side-title">社区信息</div>
+        <ul class="side-list">
+          <li class="plain">在线：128人</li>
+          <li class="plain">总帖子：15236</li>
+          <li class="plain">会员：4892</li>
+        </ul>
+      </div>
+      <div class="content-area">
+        <div class="board-title">社区板块</div>
+        <div class="board-card" onclick="go('list')">
+          <div class="board-name">杂谈天地</div>
+          <div class="board-desc">天南地北，随便聊聊</div>
+          <div class="board-info">帖子：3214 | 今日新帖：28</div>
+        </div>
+        <div class="board-card" onclick="go('list')">
+          <div class="board-name">文学书话</div>
+          <div class="board-desc">读书、摘抄、文字交流</div>
+          <div class="board-info">帖子：2109 | 今日新帖：11</div>
+        </div>
+        <div class="board-card" onclick="go('list')">
+          <div class="board-name">影视讨论</div>
+          <div class="board-desc">剧集、电影、短片分享点评</div>
+          <div class="board-info">帖子：2766 | 今日新帖：17</div>
+        </div>
+        <div class="board-card" onclick="go('list')">
+          <div class="board-name">历史人文</div>
+          <div class="board-desc">历史、民俗、人文闲谈</div>
+          <div class="board-info">帖子：1892 | 今日新帖：9</div>
+        </div>
+        <div class="board-card" onclick="go('list')">
+          <div class="board-name">情感驿站</div>
+          <div class="board-desc">心事、生活感悟</div>
+          <div class="board-info">帖子：4255 | 今日新帖：34</div>
+        </div>
+        <div class="board-card" onclick="go('music')">
+          <div class="board-name">音乐茶座</div>
+          <div class="board-desc">听歌、翻唱、乐评与曲目分享</div>
+          <div class="board-info">帖子：1587 | 今日新帖：13</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 视图：板块列表 ===== -->
+  <div id="view-list" class="view">
+    <div class="main-wrap">
+      <div class="side-bar">
+        <div class="side-title">站点导航</div>
+        <ul class="side-list">
+          <li><a onclick="go('home')">首页</a></li>
+          <li><a onclick="go('list')">板块</a></li>
+          <li><a onclick="go('post')">发帖</a></li>
+          <li><a onclick="go('user')">我的</a></li>
+          <li><a onclick="go('chat')">聊天室</a></li>
+        </ul>
+        <div class="side-title">主题板块</div>
+        <ul class="side-list">
+          <li><a onclick="go('list')">杂谈天地</a></li>
+          <li><a onclick="go('list')">文学书话</a></li>
+          <li><a onclick="go('list')">影视讨论</a></li>
+          <li><a onclick="go('list')">历史人文</a></li>
+          <li><a onclick="go('list')">情感驿站</a></li>
+          <li><a onclick="go('list')">诗词歌赋</a></li>
+          <li><a onclick="go('list')">武侠江湖</a></li>
+          <li><a onclick="go('list')">经济观察</a></li>
+          <li><a onclick="go('list')">数码科技</a></li>
+          <li><a onclick="go('music')">音乐茶座</a></li>
+        </ul>
+        <div class="side-title">社区信息</div>
+        <ul class="side-list">
+          <li class="plain">在线：128人</li>
+          <li class="plain">总帖子：15236</li>
+          <li class="plain">会员：4892</li>
+        </ul>
+      </div>
+      <div class="content-area">
+        <div class="board-title">杂谈天地</div>
+        <div class="post-btn"><a onclick="go('post')">发表新帖</a></div>
+        <table class="thread-table">
+          <thead><tr><th>标题</th><th>作者</th><th>回复</th><th>最后回复</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><a onclick="go('article')">聊聊老互联网时代的记忆</a> <span class="hot-tag">[热]</span></td>
+              <td><a onclick="go('user')">兩顆星</a></td><td>126</td><td>2026-11-26 21:30</td>
+            </tr>
+            <tr>
+              <td><a onclick="go('article')">最近读到一本很有意思的旧书</a></td>
+              <td><a onclick="go('user')">青禾</a></td><td>47</td><td>2026-11-26 20:15</td>
+            </tr>
+            <tr>
+              <td><a onclick="go('article')">大家小时候都看过哪些老电视剧？</a></td>
+              <td><a onclick="go('user')">山月</a></td><td>89</td><td>2026-11-26 19:42</td>
+            </tr>
+            <tr>
+              <td><a onclick="go('article')">记录一次短途旅行见闻</a></td>
+              <td><a onclick="go('user')">渡川</a></td><td>23</td><td>2026-11-26 18:10</td>
+            </tr>
+            <tr>
+              <td><a onclick="go('article')">关于城市老巷子的随想</a></td>
+              <td><a onclick="go('user')">知南</a></td><td>35</td><td>2026-11-26 17:22</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="page-bar">
+          <a>上一页</a><a>1</a><a>2</a><a>3</a><a>4</a><a>下一页</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 视图：音乐茶座（可发帖） ===== -->
+  <div id="view-music" class="view">
+    <div class="main-wrap">
+      <div class="side-bar">
+        <div class="side-title">站点导航</div>
+        <ul class="side-list">
+          <li><a onclick="go('home')">首页</a></li>
+          <li><a onclick="go('list')">板块</a></li>
+          <li><a onclick="go('post')">发帖</a></li>
+          <li><a onclick="go('user')">我的</a></li>
+          <li><a onclick="go('chat')">聊天室</a></li>
+        </ul>
+        <div class="side-title">主题板块</div>
+        <ul class="side-list">
+          <li><a onclick="go('list')">杂谈天地</a></li>
+          <li><a onclick="go('list')">文学书话</a></li>
+          <li><a onclick="go('list')">影视讨论</a></li>
+          <li><a onclick="go('list')">历史人文</a></li>
+          <li><a onclick="go('list')">情感驿站</a></li>
+          <li><a onclick="go('list')">诗词歌赋</a></li>
+          <li><a onclick="go('list')">武侠江湖</a></li>
+          <li><a onclick="go('list')">经济观察</a></li>
+          <li><a onclick="go('list')">数码科技</a></li>
+          <li><a onclick="go('music')">音乐茶座</a></li>
+        </ul>
+        <div class="side-title">社区信息</div>
+        <ul class="side-list">
+          <li class="plain">在线：128人</li>
+          <li class="plain">总帖子：15236</li>
+          <li class="plain">会员：4892</li>
+        </ul>
+      </div>
+      <div class="content-area">
+        <div class="board-title">音乐茶座</div>
+        <div class="post-btn"><a onclick="toggleMusicForm()">发表新帖</a></div>
+        <div id="musicFormWrap" style="display:none;padding:10px 12px;border-bottom:1px solid #eee;">
+          <div class="form-item"><label>帖子标题</label><input type="text" id="musicTitle" placeholder="输入标题"></div>
+          <div class="form-item"><label>帖子正文</label><textarea id="musicBody" placeholder="写点内容..."></textarea></div>
+          <div class="form-item"><button class="submit-btn" onclick="submitMusicPost()">发布帖子</button></div>
+        </div>
+        <table class="thread-table">
+          <thead><tr><th>标题</th><th>作者</th><th>回复</th><th>最后回复</th></tr></thead>
+          <tbody id="musicBodyList"></tbody>
+        </table>
+        <div class="page-bar"><a>上一页</a><a>1</a><a>下一页</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 视图：帖子详情 ===== -->
+  <div id="view-article" class="view">
+    <div class="main-wrap">
+      <div class="side-bar">
+        <div class="side-title">站点导航</div>
+        <ul class="side-list">
+          <li><a onclick="go('home')">首页</a></li>
+          <li><a onclick="go('list')">板块</a></li>
+          <li><a onclick="go('post')">发帖</a></li>
+          <li><a onclick="go('user')">我的</a></li>
+          <li><a onclick="go('chat')">聊天室</a></li>
+        </ul>
+        <div class="side-title">主题板块</div>
+        <ul class="side-list">
+          <li><a onclick="go('list')">杂谈天地</a></li>
+          <li><a onclick="go('list')">文学书话</a></li>
+          <li><a onclick="go('list')">影视讨论</a></li>
+          <li><a onclick="go('list')">历史人文</a></li>
+          <li><a onclick="go('list')">情感驿站</a></li>
+          <li><a onclick="go('list')">诗词歌赋</a></li>
+          <li><a onclick="go('list')">武侠江湖</a></li>
+          <li><a onclick="go('list')">经济观察</a></li>
+          <li><a onclick="go('list')">数码科技</a></li>
+          <li><a onclick="go('music')">音乐茶座</a></li>
+        </ul>
+        <div class="side-title">社区信息</div>
+        <ul class="side-list">
+          <li class="plain">在线：128人</li>
+          <li class="plain">总帖子：15236</li>
+          <li class="plain">会员：4892</li>
+        </ul>
+      </div>
+      <div class="content-area">
+      <div class="thread-head">
+        <div class="thread-title">聊聊老互联网时代的记忆</div>
+        <div class="thread-meta">作者：<span onclick="go('user')" style="color:#004488;cursor:pointer;">兩顆星</span> | 发表时间：2026-11-25 14:20 | 阅读：1872 | 回复：126</div>
+      </div>
+      <div class="reply-item">
+        <div class="reply-avatar">头像</div>
+        <div class="reply-body">
+          <div class="reply-name" onclick="go('user')">兩顆星</div>
+          <div class="reply-time">2026-11-25 14:20</div>
+          <div class="reply-text">最近有什么好听的新歌。</div>
+        </div>
+      </div>
+      <div class="reply-item">
+        <div class="reply-avatar">头像</div>
+        <div class="reply-body">
+          <div class="reply-name" onclick="go('user')">青禾</div>
+          <div class="reply-time">2026-11-25 15:03</div>
+          <div class="reply-text">深有同感，那时候一个帖子可以追好几天，很多人认认真真写长篇回复。</div>
+        </div>
+      </div>
+      <div class="reply-item">
+        <div class="reply-avatar">头像</div>
+        <div class="reply-body">
+          <div class="reply-name" onclick="go('user')">山月</div>
+          <div class="reply-time">2026-11-25 16:41</div>
+          <div class="reply-text">以前泡论坛是一大乐趣，现在很少有能沉下心看长文的地方了。</div>
+        </div>
+      </div>
+      <div class="reply-form">
+        <form onsubmit="event.preventDefault();alert('演示页面：回复仅做展示，不会保存。');">
+          <textarea placeholder="在这里回帖..."></textarea><br>
+          <input type="submit" class="submit-btn" value="提交回复">
+        </form>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 视图：发帖 ===== -->
+  <div id="view-post" class="view">
+    <div class="main-wrap">
+      <div class="side-bar">
+        <div class="side-title">站点导航</div>
+        <ul class="side-list">
+          <li><a onclick="go('home')">首页</a></li>
+          <li><a onclick="go('list')">板块</a></li>
+          <li><a onclick="go('post')">发帖</a></li>
+          <li><a onclick="go('user')">我的</a></li>
+          <li><a onclick="go('chat')">聊天室</a></li>
+        </ul>
+        <div class="side-title">主题板块</div>
+        <ul class="side-list">
+          <li><a onclick="go('list')">杂谈天地</a></li>
+          <li><a onclick="go('list')">文学书话</a></li>
+          <li><a onclick="go('list')">影视讨论</a></li>
+          <li><a onclick="go('list')">历史人文</a></li>
+          <li><a onclick="go('list')">情感驿站</a></li>
+          <li><a onclick="go('list')">诗词歌赋</a></li>
+          <li><a onclick="go('list')">武侠江湖</a></li>
+          <li><a onclick="go('list')">经济观察</a></li>
+          <li><a onclick="go('list')">数码科技</a></li>
+          <li><a onclick="go('music')">音乐茶座</a></li>
+        </ul>
+        <div class="side-title">社区信息</div>
+        <ul class="side-list">
+          <li class="plain">在线：128人</li>
+          <li class="plain">总帖子：15236</li>
+          <li class="plain">会员：4892</li>
+        </ul>
+      </div>
+      <div class="content-area">
+    <div class="form-wrap">
+      <h3>发表新帖子</h3>
+      <form onsubmit="event.preventDefault();alert('演示页面：发帖仅做展示，不会保存。');go('list');">
+        <div class="form-item">
+          <label>选择板块</label>
+          <select>
+            <option>杂谈天地</option><option>文学书话</option><option>影视讨论</option>
+            <option>历史人文</option><option>情感驿站</option><option>音乐茶座</option>
+          </select>
+        </div>
+        <div class="form-item"><label>帖子标题</label><input type="text" placeholder="输入标题"></div>
+        <div class="form-item"><label>帖子正文</label><textarea placeholder="在这里写帖子内容..."></textarea></div>
+        <div class="form-item"><input type="submit" class="submit-btn" value="发布帖子"></div>
+      </form>
+    </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 视图：个人主页 ===== -->
+  <div id="view-user" class="view">
+    <div class="main-wrap">
+      <div class="side-bar">
+        <div class="user-card">
+          <div class="user-avatar">头像</div>
+          <div class="user-name">兩顆星</div>
+          <div class="user-info">注册时间：2024-03-12<br>签名：别低头，皇冠会掉</div>
+          <div class="user-stat">
+            <div class="stat-item"><div class="stat-num">37</div><div>发帖</div></div>
+            <div class="stat-item"><div class="stat-num">512</div><div>回复</div></div>
+            <div class="stat-item"><div class="stat-num">2189</div><div>积分</div></div>
+          </div>
+        </div>
+        <div class="side-title">个人菜单</div>
+        <ul class="side-list">
+          <li><a>编辑资料</a></li><li><a>我的收藏</a></li>
+          <li><a>消息通知</a></li><li><a>修改密码</a></li>
+        </ul>
+        <div class="side-title">站点导航</div>
+        <ul class="side-list">
+          <li><a onclick="go('home')">首页</a></li>
+          <li><a onclick="go('list')">板块</a></li>
+          <li><a onclick="go('post')">发帖</a></li>
+          <li><a onclick="go('chat')">聊天室</a></li>
+        </ul>
+        <div class="side-title">主题板块</div>
+        <ul class="side-list">
+          <li><a onclick="go('list')">杂谈天地</a></li>
+          <li><a onclick="go('list')">文学书话</a></li>
+          <li><a onclick="go('list')">影视讨论</a></li>
+          <li><a onclick="go('list')">历史人文</a></li>
+          <li><a onclick="go('list')">情感驿站</a></li>
+          <li><a onclick="go('list')">诗词歌赋</a></li>
+          <li><a onclick="go('list')">武侠江湖</a></li>
+          <li><a onclick="go('list')">经济观察</a></li>
+          <li><a onclick="go('list')">数码科技</a></li>
+          <li><a onclick="go('music')">音乐茶座</a></li>
+        </ul>
+      </div>
+      <div class="content-area">
+        <div class="tab-bar">
+          <div class="tab-item active">发表的帖子</div>
+          <div class="tab-item">参与回复</div>
+          <div class="tab-item">收藏</div>
+        </div>
+        <div class="thread-item">
+          <a onclick="go('article')">聊聊老互联网时代的记忆</a>
+          <div class="thread-meta">板块：杂谈天地 | 发布：2026-11-25 | 回复：126</div>
+        </div>
+        <div class="thread-item">
+          <a onclick="go('article')">重读一本九十年代的散文集</a>
+          <div class="thread-meta">板块：文学书话 | 发布：2026-11-20 | 回复：31</div>
+        </div>
+        <div class="thread-item">
+          <a onclick="go('article')">那些慢慢淡出视野的老国产电影</a>
+          <div class="thread-meta">板块：影视讨论 | 发布：2026-11-14 | 回复：64</div>
+        </div>
+        <div class="thread-item">
+          <a onclick="go('article')">小城市里还保留着的旧书店</a>
+          <div class="thread-meta">板块：城市生活 | 发布：2026-11-08 | 回复：42</div>
+        </div>
+        <div class="page-bar"><a>上一页</a><a>1</a><a>2</a><a>下一页</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 视图：聊天室 ===== -->
+  <div id="view-chat" class="view">
+    <div class="main-wrap">
+      <div class="side-bar">
+        <div class="side-title">站点导航</div>
+        <ul class="side-list">
+          <li><a onclick="go('home')">首页</a></li>
+          <li><a onclick="go('list')">板块</a></li>
+          <li><a onclick="go('post')">发帖</a></li>
+          <li><a onclick="go('user')">我的</a></li>
+          <li><a onclick="go('chat')">聊天室</a></li>
+        </ul>
+        <div class="side-title">社区信息</div>
+        <ul class="side-list">
+          <li class="plain">在线：128人</li>
+          <li class="plain">总帖子：15236</li>
+          <li class="plain">会员：4892</li>
+        </ul>
+      </div>
+      <div class="content-area">
+        <div class="board-title" id="chatTitle">音乐天地</div>
+        <div class="chat-ctrl">
+          <label>聊天室名称</label>
+          <input type="text" id="chatTitleInput" value="音乐天地" maxlength="16">
+          <label style="margin-top:8px;">房间号</label>
+          <input type="text" id="chatRoom" placeholder="房间号">
+          <label style="margin-top:8px;">你的昵称</label>
+          <input type="text" id="chatNick" placeholder="" maxlength="12">
+          <button id="chatJoin">加入房间</button>
+          <div id="chatStatus">等待连接</div>
+        </div>
+        <div id="chatBox"></div>
+        <div class="chat-send">
+          <input type="text" id="chatMsg" placeholder="输入消息，回车发送">
+          <button id="chatSend">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2026 拾光社区 </footer>
+</div>
+
+  <!-- CRT 滤镜覆盖层 + 开关 -->
+  <div class="crt-overlay"></div>
+  <button class="crt-toggle" id="crtToggle" title="CRT 滤镜"></button>
+
+<script>
+  // CRT 滤镜开关
+  const crtToggle = document.getElementById('crtToggle');
+  crtToggle.onclick = () => {
+    document.body.classList.toggle('crt-on');
+  };
+
+  function go(name){
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    const el=document.getElementById('view-'+name);
+    if(el) el.classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+    // 进入聊天室：用预置房间号自动连接
+    if(name==='chat' && !chatStarted){ setTimeout(startChat, 300); }
+  }
+  // 标签切换（演示）
+  document.querySelectorAll('.tab-item').forEach(t=>{
+    t.addEventListener('click',function(){
+      this.parentElement.querySelectorAll('.tab-item').forEach(x=>x.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ===== 音乐茶座：独立板块，云端存库 =====
+  // 【在这里粘贴你的 Supabase 信息】Settings → API：
+  //   Project URL（https://xxx.supabase.co）
+  //   anon public / publishable key
+  const SUPABASE_URL = "https://xemvutgquzxhfgkqazmx.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_BB8hik0DhoPrYPtAFijZIw_Vr27EUKd";
+  const dbReady = SUPABASE_URL.startsWith("http") && SUPABASE_URL.indexOf("在这里") === -1;
+  let supabase = null;
+  if(dbReady){ supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+
+  const seedThreads = [
+    {title:'推荐几首适合冬天听的华语老歌', author:'兩顆星', reply:32, time:'2026-12-05 21:10'},
+    {title:'大家最近循环的翻唱版本有哪些', author:'青禾', reply:18, time:'2026-12-05 19:42'},
+    {title:'怀旧唱片收藏：九十年代的那些专辑', author:'山月', reply:25, time:'2026-12-04 22:03'},
+    {title:'周末歌单：适合咖啡馆背景的轻音乐', author:'渡川', reply:11, time:'2026-12-04 18:27'}
+  ];
+  let localThreads = seedThreads.slice();
+
+  function fmtTime(ts){
+    if(!ts) return '';
+    const d = new Date(ts), pad = n => String(n).padStart(2,'0');
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+  function renderMusic(rows){
+    const body = document.getElementById('musicBodyList');
+    body.innerHTML = '';
+    const list = (rows && rows.length) ? rows : localThreads;
+    list.forEach(t=>{
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td');
+      const a1 = document.createElement('a'); a1.onclick=()=>go('article'); a1.textContent=t.title;
+      td1.appendChild(a1);
+      const td2 = document.createElement('td');
+      const a2 = document.createElement('a'); a2.onclick=()=>go('user'); a2.textContent=t.author;
+      td2.appendChild(a2);
+      const td3 = document.createElement('td'); td3.textContent=t.reply || 0;
+      const td4 = document.createElement('td'); td4.textContent=t.time || fmtTime(t.created_at);
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
+      body.appendChild(tr);
+    });
+  }
+  async function loadMusic(){
+    if(!supabase){ renderMusic(localThreads); return; }
+    const {data, error} = await supabase
+      .from('music_posts')
+      .select('*')
+      .order('created_at',{ascending:false});
+    if(error){ alert('读取帖子失败：'+error.message); renderMusic(localThreads); return; }
+    renderMusic(data);
+  }
+  function toggleMusicForm(){
+    const w = document.getElementById('musicFormWrap');
+    w.style.display = w.style.display==='none' ? 'block' : 'none';
+  }
+  async function submitMusicPost(){
+    const title = document.getElementById('musicTitle').value.trim();
+    const bodyText = document.getElementById('musicBody').value.trim();
+    if(!title){ alert('请填写帖子标题'); return; }
+    document.getElementById('musicTitle').value='';
+    document.getElementById('musicBody').value='';
+    document.getElementById('musicFormWrap').style.display='none';
+    if(!supabase){
+      const now = new Date();
+      const pad = n => String(n).padStart(2,'0');
+      localThreads.unshift({title:title, author:'兩顆星', reply:0,
+        time:now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes())});
+      renderMusic(localThreads);
+      return;
+    }
+    const {error} = await supabase.from('music_posts')
+      .insert({title:title, content:bodyText, author:'兩顆星'});
+    if(error){ alert('发帖失败：'+error.message); return; }
+    loadMusic();
+  }
+  loadMusic();
+
+  // ===== 聊天室（PeerJS 双人点对点） =====
+  // 预置房间号：两台设备都进这个房间，进页面即自动连上
+  const DEFAULT_ROOM = 'q7z2m9k4p8x3';
+  const chatBox = document.getElementById('chatBox');
+  const chatRoom = document.getElementById('chatRoom');
+  const chatNick = document.getElementById('chatNick');
+  const chatJoin = document.getElementById('chatJoin');
+  const chatStatus = document.getElementById('chatStatus');
+  const chatMsg = document.getElementById('chatMsg');
+  const chatSend = document.getElementById('chatSend');
+  const chatTitle = document.getElementById('chatTitle');
+  const chatTitleInput = document.getElementById('chatTitleInput');
+  let peer = null, conn = null, chatStarted = false;
+  let myNick = '访客', otherNick = '对方';
+
+  // 聊天室改名：输入即时更新标题
+  chatTitleInput.value = chatTitle.innerText;
+  chatTitleInput.oninput = () => {
+    chatTitle.innerText = chatTitleInput.value.trim() || '聊天室';
+  };
+  // 预置房间号自动填入
+  chatRoom.value = DEFAULT_ROOM;
+
+  function chatSys(text){
+    const p = document.createElement('div');
+    p.className = 'cmsg sys'; p.innerText = text;
+    chatBox.appendChild(p); chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  function chatMe(nick, text){
+    const p = document.createElement('div');
+    p.className = 'cmsg me'; p.innerText = nick + '：' + text;
+    chatBox.appendChild(p); chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  function chatOther(nick, text){
+    const p = document.createElement('div');
+    p.className = 'cmsg other'; p.innerText = nick + '：' + text;
+    chatBox.appendChild(p); chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  const RTC_CONFIG = { iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' }
+  ]};
+
+  function attachIncoming(c){ conn = c; bindChat(); }
+
+  function startChat(){
+    const rid = chatRoom.value.trim();
+    if(!rid){ alert('请先填写房间号！'); return; }
+    if(chatStarted){ return; }
+    chatStarted = true;
+    myNick = chatNick.value.trim() || '访客';
+    // 先当房主：用房间号作为本机标识，等待对方拨入
+    peer = new Peer(rid, { config: RTC_CONFIG });
+    chatStatus.innerText = '正在尝试连接……';
+    peer.on('open', () => { chatStatus.innerText = '房主已就绪，等待对方接入'; });
+    peer.on('connection', attachIncoming);
+    peer.on('error', err => {
+      if(err.type === 'unavailable-id'){ becomeGuest(rid); }
+      else { chatStatus.innerText = '连接出错：' + err.type; }
+    });
+  }
+
+  function becomeGuest(rid){
+    // 房间号已被占用：本机作为访客，主动连到房主
+    if(peer){ peer.destroy(); }
+    peer = new Peer({ config: RTC_CONFIG });
+    chatStatus.innerText = '正在呼叫房主……';
+    peer.on('open', () => {
+      const c = peer.connect(rid, { reliable: true });
+      c.on('open', () => { conn = c; bindChat(); });
+      c.on('error', () => { chatStatus.innerText = '呼叫失败，请刷新重试'; });
+    });
+    peer.on('connection', attachIncoming);
+    peer.on('error', err => { chatStatus.innerText = '连接出错：' + err.type; });
+  }
+  chatJoin.onclick = startChat;
+
+  function bindChat(){
+    chatStatus.innerText = '✅ 连接成功，可以聊天！';
+    chatSys('已与对方连通，你以「' + myNick + '」的身份发言');
+    conn.send({ type: 'nick', n: myNick });
+    conn.on('data', data => {
+      // 兼容旧版纯文本
+      if(typeof data === 'string'){ chatOther(otherNick, data); return; }
+      if(data.type === 'nick'){
+        otherNick = (data.n || '对方').trim() || '对方';
+        chatSys('对方昵称：' + otherNick);
+        return;
+      }
+      chatOther(otherNick, data.t);
+    });
+    conn.on('close', () => { chatStatus.innerText = '连接断开'; chatSys('对方已离开'); });
+  }
+
+  function chatSendMsg(){
+    if(!conn){ alert('还没连上对方，先加入房间等待'); return; }
+    const text = chatMsg.value.trim();
+    if(!text) return;
+    conn.send({ n: myNick, t: text }); chatMe(myNick, text); chatMsg.value = '';
+  }
+  chatSend.onclick = chatSendMsg;
+  chatMsg.onkeydown = e => { if(e.key === 'Enter') chatSendMsg(); };
+</script>
+</body>
+</html>
